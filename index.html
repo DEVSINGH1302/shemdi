@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reality Check</title>
+
+<style>
+:root{
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;background:#000;color:#00ffcc;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  height:100svh;
+  padding:calc(10px + var(--safe-top)) 10px calc(14px + var(--safe-bottom));
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  perspective:900px;
+}
+
+/* ================= BACKGROUND NEON FIELD ================= */
+#bg{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  transform-style:preserve-3d;
+}
+.bg-word{
+  position:absolute;
+  font-weight:900;
+  text-transform:uppercase;
+  opacity:.28;
+  white-space:nowrap;
+  transform-style:preserve-3d;
+  animation:
+    drift linear infinite,
+    hueShift 7s linear infinite;
+  text-shadow:
+    0 0 6px currentColor,
+    0 0 14px currentColor,
+    0 0 24px currentColor;
+}
+@keyframes drift{
+  from{ transform: translate3d(0,120vh,-400px) rotate(0deg); }
+  to{ transform: translate3d(0,-140vh,0px) rotate(360deg); }
+}
+@keyframes hueShift{
+  0%{ color:#00ffcc }
+  33%{ color:#ff00ff }
+  66%{ color:#66ff66 }
+  100%{ color:#00ffcc }
+}
+
+/* whirl + camera rush on final */
+.fly-in{
+  animation: flyIn .9s cubic-bezier(.2,.9,.1,1) forwards !important;
+  opacity:.85 !important;
+}
+@keyframes flyIn{
+  0%{ transform: translate3d(0,0,-300px) rotate(0deg) scale(.4); }
+  100%{ transform: translate3d(0,0,650px) rotate(720deg) scale(3.8); }
+}
+
+/* ================= COMMON ================= */
+.hidden{display:none}
+.container{width:92%;max-width:420px;text-align:center;z-index:2}
+
+button{
+  padding:12px 20px;font-size:1rem;border-radius:10px;border:none;
+  background:#00ffcc;color:#000;font-weight:800
+}
+input{
+  width:100%;padding:12px;border-radius:10px;border:none;
+  font-size:1rem;margin-top:12px
+}
+.error{color:#ff4d4d;margin-top:10px;font-weight:700}
+
+/* ================= NAME PROCESS BAR ================= */
+.process-wrap{margin-top:14px}
+.process-text{margin-bottom:8px;opacity:.9}
+.process-bar{height:8px;background:#1b1b1b;border-radius:10px;overflow:hidden}
+.process-fill{width:0;height:100%;background:#00ffcc;transition:width .25s}
+
+/* ================= SCAN ================= */
+.face-wrap{position:relative}
+img.main{
+  width:100%;border-radius:14px;
+  box-shadow:0 0 22px rgba(0,255,204,.9);
+  animation:roll 2s ease-in-out infinite
+}
+@keyframes roll{
+  0%{transform:rotate(-1.6deg) scale(1)}
+  50%{transform:rotate(1.6deg) scale(1.03)}
+  100%{transform:rotate(-1.6deg) scale(1)}
+}
+.scan-line{
+  position:absolute;left:0;right:0;height:4px;
+  background:#00ffcc;animation:scan 1.05s linear infinite
+}
+@keyframes scan{from{top:0}to{top:100%}}
+.progress{margin-top:14px;height:6px;background:#1b1b1b;border-radius:10px;overflow:hidden}
+.bar{width:0;height:100%;background:#00ffcc}
+
+/* ================= RESULTS (WHIRL → SLAM) ================= */
+.result{
+  display:none;
+  font-size:2.8rem;font-weight:900;color:#ff0033;
+}
+.whirl-in{
+  animation: whirlIn .55s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes whirlIn{
+  0%{transform:rotate(-540deg) scale(.2);opacity:0}
+  70%{opacity:1}
+  100%{transform:rotate(0deg) scale(1)}
+}
+.slam{
+  animation: slam .16s cubic-bezier(.1,.8,.2,1) forwards;
+}
+@keyframes slam{
+  0%{transform:scale(2.6);opacity:0}
+  100%{transform:scale(1);opacity:1}
+}
+
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+
+/* ================= FACE ID ================= */
+.faceid{
+  position:fixed;inset:0;background:rgba(0,0,0,.94);
+  color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10
+}
+.faceid-box{width:104px;height:104px;border:3px solid #0af;border-radius:24px;position:relative}
+.faceid-line{position:absolute;left:0;right:0;height:4px;background:#0af;animation:faceid-scan .42s linear infinite}
+@keyframes faceid-scan{from{top:0}to{top:100%}}
+.faceid-msg{margin-top:10px;opacity:.85}
+
+/* ================= DOBI ================= */
+.dobi{display:none;margin-top:16px}
+.dobi img{
+  width:80vw;max-width:320px;aspect-ratio:1/1;
+  object-fit:cover;border-radius:16px;
+  box-shadow:0 0 24px rgba(255,255,255,.7);
+  animation:jethaZoom 2.8s ease-out forwards
+}
+@keyframes jethaZoom{
+  0%{transform:scale(.7);opacity:0}
+  20%{opacity:1}
+  100%{transform:scale(1.15)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div id="bg"></div>
+
+<!-- PAGE 1 -->
+<div class="container" id="gate">
+  <h1>WANT TO HAVE A REALITY CHECK<br>SHEMDI?</h1>
+  <button id="yesBtn">YES</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="container hidden" id="namePage">
+  <h2>Enter your name</h2>
+  <input id="nameInput" placeholder="Type your name">
+  <button id="submitName" style="margin-top:12px;">CONTINUE</button>
+  <div class="error hidden" id="nameError">ਹੋਸ਼ਿਆਰੀ ਘੱਟ ਕਰ ਲਾਡਲੀ</div>
+
+  <div class="process-wrap hidden" id="processWrap">
+    <div class="process-text" id="processText">Verifying identity…</div>
+    <div class="process-bar"><div class="process-fill" id="processFill"></div></div>
+  </div>
+</div>
+
+<!-- SCAN -->
+<div class="container hidden" id="scanScreen">
+  <h2>AI Facial Recognition</h2>
+  <div class="face-wrap">
+    <img id="face" class="main" src="harjas1.jpg">
+    <div class="scan-line"></div>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p id="status">Scanning face 1 of 2…</p>
+</div>
+
+<div class="container result" id="r1">ਚਵਲ ਨੰਬਰ 1</div>
+<div class="container result" id="r2">ਬਾਂਦਰੀ</div>
+
+<!-- FACE ID -->
+<div class="faceid" id="faceid">
+  <div class="faceid-box"><div class="faceid-line"></div></div>
+  <p style="margin-top:10px;">Face ID</p>
+  <p class="faceid-msg" id="faceidText">Authenticating…</p>
+  <div class="dobi" id="dobi">
+    <img src="jethalal.jpg">
+    <p style="margin-top:12px;font-size:1.2rem;font-weight:700;">
+      camera saaf kar dobi
+    </p>
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+
+<audio id="slamEl" src="slam.mp3" preload="auto"></audio>
+<audio id="impactEl" src="fahhh.mp3" preload="auto"></audio>
+
+<script>
+/* ========== BACKGROUND FIELD (FILLED & SEPARATED) ========== */
+const bg=document.getElementById("bg");
+const words=["HARJAS","SHEMDI","PAGAL AURATT","BANDRI"];
+const bgWords=[];
+const cols=6, rows=7; // grid spacing to keep separation
+for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+    const w=document.createElement("div");
+    w.className="bg-word";
+    w.textContent=words[Math.floor(Math.random()*words.length)];
+    w.style.left=(c*(100/cols)+Math.random()*6)+"vw";
+    w.style.fontSize=(14+Math.random()*22)+"px";
+    w.style.animationDuration=(14+Math.random()*20)+"s";
+    bg.appendChild(w);
+    bgWords.push(w);
+  }
+}
+function cameraRush(){
+  bgWords.forEach(w=>w.classList.add("fly-in"));
+}
+
+/* ========== AUDIO UNLOCK ========== */
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+const audioCtx=new AudioCtx();
+const slamEl=document.getElementById("slamEl");
+const impactEl=document.getElementById("impactEl");
+audioCtx.createMediaElementSource(slamEl).connect(audioCtx.destination);
+const ig=audioCtx.createGain();ig.gain.value=2.4;
+audioCtx.createMediaElementSource(impactEl).connect(ig).connect(audioCtx.destination);
+
+/* ========== FLOW ========== */
+const gate=document.getElementById("gate");
+const namePage=document.getElementById("namePage");
+const scanScreen=document.getElementById("scanScreen");
+const nameInput=document.getElementById("nameInput");
+const nameError=document.getElementById("nameError");
+const processWrap=document.getElementById("processWrap");
+const processFill=document.getElementById("processFill");
+const processText=document.getElementById("processText");
+
+document.getElementById("yesBtn").onclick=()=>{
+  gate.classList.add("hidden");
+  namePage.classList.remove("hidden");
+};
+
+document.getElementById("submitName").onclick=async()=>{
+  if(nameInput.value.trim().toUpperCase()!=="HARJAS"){
+    nameError.classList.remove("hidden"); return;
+  }
+  nameError.classList.add("hidden");
+
+  await audioCtx.resume();
+  await slamEl.play(); slamEl.pause(); slamEl.currentTime=0;
+  await impactEl.play(); impactEl.pause(); impactEl.currentTime=0;
+
+  processWrap.classList.remove("hidden");
+  let p=0;
+  const texts=["Verifying identity…","Cross-checking records…","Finalizing…"];
+  const t=setInterval(()=>{
+    p+=10; processFill.style.width=p+"%";
+    processText.textContent=texts[Math.min(texts.length-1,Math.floor(p/40))];
+    if(p>=100){
+      clearInterval(t);
+      namePage.classList.add("hidden");
+      scanScreen.classList.remove("hidden");
+      startScan();
+    }
+  },300);
+};
+
+/* ========== PRANK CORE ========== */
+const images=["harjas1.jpg","harjas2.jpg"];
+let current=0,progress=0;
+const face=document.getElementById("face");
+const bar=document.getElementById("bar");
+const status=document.getElementById("status");
+const r1=document.getElementById("r1");
+const r2=document.getElementById("r2");
+const flash=document.getElementById("flash");
+const faceid=document.getElementById("faceid");
+const faceidText=document.getElementById("faceidText");
+const dobi=document.getElementById("dobi");
+
+const flashScreen=()=>{flash.style.opacity="1";setTimeout(()=>flash.style.opacity="0",90)};
+const vibrate=()=>navigator.vibrate&&navigator.vibrate([220,80,220]);
+
+function startScan(){
+  progress=0;bar.style.width="0%";
+  status.textContent=`Scanning face ${current+1} of 2…`;
+  const t=setInterval(()=>{
+    progress+=10;bar.style.width=progress+"%";
+    if(progress>=100){
+      clearInterval(t);current++;
+      if(current<images.length){
+        face.src=images[current];startScan();
+      }else{
+        status.textContent="Analyzing personality…";
+        setTimeout(()=>{
+          scanScreen.classList.add("hidden");
+          faceid.style.display="flex";
+          faceidText.textContent="Face ID Failed";
+          dobi.style.display="block";
+
+          setTimeout(()=>{
+            dobi.style.display="none";
+            faceidText.textContent="Authenticating…";
+            setTimeout(()=>{
+              faceidText.textContent="Face ID Success";
+              setTimeout(()=>{
+                faceid.style.display="none";
+
+                // FIRST WHIRL + SLAM
+                r1.style.display="block";
+                r1.className="container result whirl-in";
+                flashScreen();vibrate();
+                slamEl.currentTime=0;slamEl.play();
+
+                setTimeout(()=>{
+                  // FINAL WHIRL + CAMERA RUSH + IMPACT
+                  r1.style.display="none";
+                  r2.style.display="block";
+                  r2.className="container result whirl-in";
+                  cameraRush();
+                  flashScreen();vibrate();
+                  impactEl.currentTime=0;impactEl.play();
+                },980);
+
+              },500);
+            },500);
+          },3000);
+        },700);
+      }
+    }
+  },180);
+}
+</script>
+
+</body>
+</html>
